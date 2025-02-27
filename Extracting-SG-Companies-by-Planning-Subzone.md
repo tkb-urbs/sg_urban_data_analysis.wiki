@@ -210,5 +210,5 @@ Now you have a csv file, with coordinates, of all the registered companies in a 
 
 I have attached some sample csv files that I have previously extracted for my research (the naming conventions might be different):
 
-[joo_seng_companies.csv](https://github.com/user-attachments/files/19001245/joo_seng_companies.csv)
-[ONE NORTH.csv](https://github.com/user-attachments/files/19001248/ONE.NORTH.csv)
+* [joo_seng_companies.csv](https://github.com/user-attachments/files/19001245/joo_seng_companies.csv)
+* [ONE NORTH.csv](https://github.com/user-attachments/files/19001248/ONE.NORTH.csv)
