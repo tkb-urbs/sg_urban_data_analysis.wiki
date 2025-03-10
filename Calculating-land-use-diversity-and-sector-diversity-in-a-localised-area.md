@@ -182,7 +182,8 @@ def sector_equitability_calculator(index, cell_number):
         E = 1
     return E
 ```
-## Final Stretch: Running the calculations
+## The Loop: Running the calculations for different grid sizes
+
 
 ```python
 # create a list of cell sizes
@@ -287,6 +288,7 @@ for size in cell_sizes:
     diversity_gdf = grid_gdf.merge(diversity_data, how = 'left', on = 'id')
     diversity_gdf.to_file(str(size) + '_sect_LU_diversity.geojson', driver = 'GeoJSON')
 ```
+Once the loop finishes running, 
 ```python
 # combine summary statistics for each grid size
 dict = {'cell size':cell_sizes,
@@ -303,3 +305,8 @@ dict = {'cell size':cell_sizes,
 grid_size_data = pd.DataFrame(dict)
 grid_size_data.to_csv('test_grid_size_effect.csv')
 ```
+## Analysing Results
+
+In this final section, I plan to share some of the findings from the calculations. I will only discuss how cell size affects diversity measures here and leave discussions on the correlation between land use diversity and sector diversity for a separate page (it needs a lot more analysis!).
+
+I make a line plot of mean diversity against cell size to observe the trend. I do the same with my standard deviation data.
