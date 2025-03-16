@@ -105,7 +105,13 @@ def grid_generator(cell_length):
     return grid_gdf
 ```
 ### Functions to calculate land use diversity
+
 I then create functions that help calculate the land use diversity in each cell.
+
+The Shannon-Weaver Index requires the use of the natural logarithm so we create a function that helps us to deal with exceptions (e.g. ln(0)).
+
+
+
 ```python
 # define a function that returns the natural log of a number and returns 0 if number is 0 or less
 # this helps to deal with exceptions that will arise
@@ -184,6 +190,9 @@ def sector_equitability_calculator(index, cell_number):
 ```
 ## The Loop: Running the calculations for different grid sizes
 
+To automatically calculate diversity for grids with different cell sizes, we need to create a loop that 1) creates each grid, 2) intersects the grid with the land use and firm location data, and 3) uses the functions we defined above to calculate diversity in each cell.
+
+We start by generating a range of cell sizes for the grids we wish to test and some empty lists to hold summary statistics on each grid like the average land use diversity of each cell in the grid. When we analyse the summary statistics later, we will know how cell size affects diversity.
 
 ```python
 # create a list of cell sizes
@@ -202,6 +211,10 @@ sector_E_sds = []
 LU_H_sds = []
 LU_E_sds = []
 ```
+After setting up, we run the **key loop** in this analysis.
+
+Apart from the functions we just defined, the loop performs important steps like calculating the area of polygons in the intersection of our grid and the land use plan and assigning all companies to a grid cell (also via an intersection). 
+
 ```python
 for size in cell_sizes:
     # generate grid of desired size
@@ -209,7 +222,7 @@ for size in cell_sizes:
     
     # set up gdf for land use diversity analysis
     LU_grid = gpd.overlay(grid_gdf, masterplan_svy21, how='intersection')
-    LU_grid['area'] = LU_grid.geometry.area
+    LU_grid['area'] = LU_grid.geometry.area # calculate area of the various polygons created by the intersection
     
     # create list of cell id to run through and empty lists for data on each cell
     LU_cell_ids = list(LU_grid['id'].unique())
@@ -288,7 +301,8 @@ for size in cell_sizes:
     diversity_gdf = grid_gdf.merge(diversity_data, how = 'left', on = 'id')
     diversity_gdf.to_file(str(size) + '_sect_LU_diversity.geojson', driver = 'GeoJSON')
 ```
-Once the loop finishes running, 
+Once the loop finishes running, combine all the summary statistics into a data frame for future analysis.
+
 ```python
 # combine summary statistics for each grid size
 dict = {'cell size':cell_sizes,
