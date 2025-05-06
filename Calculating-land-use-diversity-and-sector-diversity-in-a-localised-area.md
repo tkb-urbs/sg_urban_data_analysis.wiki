@@ -2,16 +2,37 @@
 
 Welcome to the SG Urban Data Analysis wiki! On this page, I explain how you can use Python to create grids with cells of different sizes and calculate the land use diversity and sector diversity in each cell. The code:
 
-> > 1. Creates a grid with cells of the desired size (e.g. 200m by 200m cells)
-> > 2. Intersects the grid with my datasets
-> > 3. Calculates the sector diversity and land use diversity in each cell and tabulates the data
-> > 4. Collects the mean and standard deviation of the calculated values for each grid
+1. Creates a grid with cells of the desired size (e.g. 200m by 200m cells)
+2. Intersects the grid with my datasets
+3. Calculates the sector diversity and land use diversity in each cell and tabulates the data
+4. Collects the mean and standard deviation of the calculated values for each grid
 
 I created this code to help me understand how the size of the grid's cells affects my analyses of diversity and identify relationships between land use diversity and sector diversity.
 
 ## Shannon-Weaver Diversity Index
 
-How do I calculate diversity from the data? There are many different indices such as the Gini-coefficient, the Hirschmann-Her 
+How does one calculate or represent diversity of firms and/or land use? There are many different indices for diversity such as the Gini-coefficient or the Hirschmann-Herfindahl index. I find that the Shannon-Weaver Index works best for the data available to me.
+
+The Shannon-Weaver Index is typically used to measure biodiversity in ecosystem. The higher the value, the greater the biodiversity. In our case, we are using it to compare the diversity of companies from different sectors across regions. The index is calculated as follows:
+
+```math
+H = -\sum_{i=1}^R p_i*ln(p_i)
+```
+Where:
+
+$p_i$ is the proportion of the total population belonging to sector $i$ so $0\leq p_i \leq 1$ 
+
+The Shannon-Weaver equitability index, which measures how evenly distributed a population is amongst different sectors is just:
+
+```math
+E = H/ln(S)
+```
+Where:
+
+$H$ is the diversity index of an area
+$S$ is the total number of species/sectors in an area
+
+We can use the same equations on land use diversity by measuring the proportion of land under different zoning types.
 
 ## Introduction to the Data
 
@@ -20,6 +41,25 @@ For land use diversity, we will use the Singapore Urban Redevelopment Authority'
 For sector diversity, we will use data from Singapore's Accounting and Corporate Regulatory Authority (ACRA). ACRA maintains and publishes Singapore's corporate registry. It contains data on the names of companies registered in Singapore, their date of registration, the address of their headquarters (or some place they can be contacted at), and (importantly for us!) which economic sectors they belong to. 
 
 To use this code, you will need to download:
+* [ACRA Data](https://data.gov.sg/collections/2/view)
+* Singapore's [Master Plan](https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view), published by the Urban Redevelopment Authority (URA)
+*  [road_by_subzone_cleaned.csv](https://github.com/user-attachments/files/18985070/road_by_subzone_cleaned.csv). I created this by intersecting the subzone boundaries with Singapore's [road network](https://data.gov.sg/datasets/d_717cd51c67db03f2d9c7c18c89c32df1/view), also published by the Urban Redevelopment Authority (URA), in QGIS.
+
+The coordinates of companies, are obtained via OneMap's API.
+
+### Credits
+
+I have copied the geocoding function created by [Shawn Tham](https://github.com/shawnthamks/OneMap-API). His code has helped me with countless geospatial analyses.
+
+I would also like to thank Rinat Musin and Chaewon Ahn for their advice and support. 
+
+### Data Sources
+
+Accounting and Corporate Regulatory Authority. (2019). ACRA Information on Corporate Entities (2025) [Dataset]. data.gov.sg. Retrieved September 2, 2024 from https://data.gov.sg/datasets/d_8575e84912df3c28995b8e6e0e05205a/view
+
+Urban Redevelopment Authority. (2023). Master Plan 2019 Land Use layer (2024) [Dataset]. data.gov.sg. Retrieved September 3, 2024 from [https://data.gov.sg/datasets/d_90d86daa5bfaa371668b84fa5f01424f/view](https://data.gov.sg/datasets/d_90d86daa5bfaa371668b84fa5f01424f/view)
+
+
 
 ## Importing Libraries and Data
 
