@@ -65,6 +65,13 @@ Urban Redevelopment Authority. (2023). Master Plan 2019 Land Use layer (2024) [D
 
 We need a lot of libraries to assist with managing data, especially geospatial data!
 
+The key libraries are:
+* geopandas - this converts files like the Masterplan that are in the geojson format into data frames in python
+* pandas - this converts files in the csv format, like our geocoded companies, into data frames
+* shapely - this has important functions like area() that help calculate the area of polygons in our datasets
+
+Limited information on the remaining libraries can be found in the comments below.
+
 ```python
 import pandas as pd # handles data frames
 import geopandas as gpd # handles our geojson files and ensure all data uses the same coordinate system
@@ -76,7 +83,9 @@ import re
 ```
 Now, we will import the key datasets we need and ensure they are converted to the SVY21 coordinate system (also known as EPSG 3414). This coordinate system is suitable for analysing Singapore data, especially when we want to measure distances and area.
 
-So, for sector data:
+Typically, many datasets online often use EPSG4326 (aka WGS84), a coordinate system that is projected on to a sphere. Many functions in GIS and geospatial packages that measure distance and area work better with a coordinate system that has projected the localised area we are studying on to a flat plane like SVY21 for Singapore. 
+
+So, for the dataset on companies, their sectors, and coordinates:
  
 ```python
 # import data on companies that I need for analysis and convert to gdf in SVY21
@@ -88,11 +97,9 @@ sg_companies_svy21 = sg_companies_gdf.to_crs(epsg=3414)
 sg_companies_svy21 = sg_companies_svy21.drop(['Latitude', 'Longitude'], axis = 1)
 ```
 
-For the URA Masterplan, I also want to extract land use from the geojson file's description column into a separate one so:
+For the URA Masterplan, I wish to carry out the same reprojection to SVY21. I also want to extract land use information from the geojson file's description column into a separate column so:
 
 ```python
-# this set of code sets the boundaries for the grids I want to create
-
 # file is URA 2019 Masterplan published by URA
 masterplan = gpd.read_file('MasterPlan2019LandUselayer.geojson')
 
@@ -110,7 +117,7 @@ masterplan_svy21['lu_desc'] = masterplan_svy21['Description'].apply(lu_extractor
 
 ## Defining Functions to Create Grids and Calculate Diversity
 
-I first create a function that creates a grid with the desired cell size. I want my grids to overlay over Singapore's SVY21 coordinates so I align them to the URA Masterplan's boundaries.
+I first create a function that creates a grid with the desired cell size. I want my grids to always begin from the same coordinates and have SVY21 coordinates so I align the grids to the spatial boundaries of the URA Masterplan data.
 
 ```python
 # set boundaries of all my grids to the boundaries of the Masterplan
@@ -146,11 +153,9 @@ def grid_generator(cell_length):
 ```
 ### Functions to calculate land use diversity
 
-I then create functions that help calculate the land use diversity in each cell.
+After defining a function to create grids with different cell sizes, we then define functions that help calculate the land use diversity in each cell.
 
-The Shannon-Weaver Index requires the use of the natural logarithm so we create a function that helps us to deal with exceptions (e.g. ln(0)).
-
-
+The Shannon-Weaver Index requires the use of the natural logarithm so it helps to define a function that helps us to deal with exceptions that arise from applying the natural log (e.g. $ln(0)$).
 
 ```python
 # define a function that returns the natural log of a number and returns 0 if number is 0 or less
@@ -196,11 +201,13 @@ def lu_equitability_calculator(index, cell_number):
     return E
 ``` 
 ### Functions to calculate sector diversity
+
+These functions work similarly to the land use diversity functions but are adapted to work with our companies dataset.
+
 ```python
 # define functions needed to calculate sector diversity
 def sector_diversity_calculator(cell_number):
     cell_companies = company_grid[company_grid['id'] == cell_number]
-    #cell_companies['primary_ssic_code_str'] = cell_companies['primary_ssic_code'].apply(str)
     
     # Create a frequency table and convert to fraction of all companies
     cell_freq = cell_companies.groupby(['primary_ssic_code'])['entity_name'].count().reset_index(name='Count')
@@ -253,7 +260,7 @@ LU_E_sds = []
 ```
 After setting up, we run the **key loop** in this analysis.
 
-Apart from the functions we just defined, the loop performs important steps like calculating the area of polygons in the intersection of our grid and the land use plan and assigning all companies to a grid cell (also via an intersection). 
+Apart from the functions we just defined, the loop performs important steps like calculating the area of polygons in the intersection of our grid and the land use plan and assigning all companies to a grid cell (we intersect the company data with the grid). The comments should help guide you through what each step does. 
 
 ```python
 for size in cell_sizes:
@@ -359,6 +366,8 @@ dict = {'cell size':cell_sizes,
 grid_size_data = pd.DataFrame(dict)
 grid_size_data.to_csv('test_grid_size_effect.csv')
 ```
+All the data has been processed, collected, and exported to csv files for future use.
+
 ## Analysing Results
 
 In this final section, I plan to share some of the findings from the calculations. I will only discuss how cell size affects diversity measures here and leave discussions on the correlation between land use diversity and sector diversity for a separate page (it needs a lot more analysis!).
